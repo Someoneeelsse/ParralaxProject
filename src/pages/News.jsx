@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { LuCalendarDays } from "react-icons/lu";
-//import data from "/models/data/2025/week_9.json";
 import NewsCard from "../components/NewsCard";
 import NewsCardTilt from "../components/NewsCardTilt";
 import PopupNewsWindow from "../components/PopupNewsWindow";
@@ -19,8 +18,12 @@ const News = () => {
   const [clickPosition, setClickPosition] = useState({ x: 0, y: 0 });
   const [data, setData] = useState([]);
   const [currentWeek, setCurrentWeek] = useState(getWeekNumber());
+  const [disableNext, setDisableNext] = useState(false);
+  const [disablePrev, setDisablePrev] = useState(false);
+  const [displayWeek, setDisplayWeek] = useState(getWeekNumber());
 
   useEffect(() => {
+    isPreviousNext(currentWeek);
     // Load the weekly data when the component mounts or when currentWeek changes
     loadWeeklyData(currentWeek)
       .then((loadedData) => {
@@ -32,12 +35,50 @@ const News = () => {
       });
   }, [currentWeek]); // Dependency array includes currentWeek, so it reloads when the week changes
 
+  const checkWeekExistence = async (weekIndex) => {
+    try {
+      // Attempt to import the week data
+      await import(`/models/data/2025/week_${weekIndex}.json`);
+      return true; // Week exists
+    } catch (error) {
+      return false; // Week doesn't exist
+    }
+  };
+
+  const isPreviousNext = async (currentIndex) => {
+    try {
+      const nextExists = await checkWeekExistence(currentIndex + 1);
+      const prevExists = await checkWeekExistence(currentIndex - 1);
+
+      // Set the state to disable buttons based on week existence
+      setDisableNext(!nextExists);
+      setDisablePrev(!prevExists);
+    } catch (error) {
+      console.error(
+        "Error checking weekly data for week ",
+        currentIndex,
+        ": ",
+        error
+      );
+      setDisableNext(true); // Disable Next if error occurs
+      setDisablePrev(true); // Disable Prev if error occurs
+    }
+  };
+
   const goToNextWeek = () => {
-    setCurrentWeek((prevWeek) => prevWeek + 1);
+    if (!disableNext) {
+      // Proceed to the next week if the Next button is not disabled
+      setCurrentWeek((prevWeek) => prevWeek + 1);
+      setDisplayWeek((prevWeek) => prevWeek + 1);
+    }
   };
 
   const goToPreviousWeek = () => {
-    setCurrentWeek((prevWeek) => prevWeek - 1);
+    if (!disablePrev) {
+      // Proceed to the previous week if the Previous button is not disabled
+      setCurrentWeek((prevWeek) => prevWeek - 1);
+      setDisplayWeek((prevWeek) => prevWeek - 1);
+    }
   };
 
   const totalPages = Math.ceil(data.length / itemsPerPage);
@@ -115,14 +156,15 @@ const News = () => {
       <div className="flex space-x-2 mt-8">
         <button
           onClick={goToPreviousWeek}
-          disabled={currentWeek <= 1}
+          disabled={disablePrev}
           className="bg-gray-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
         >
           Previous
         </button>
-        <span className="text-white px-4 py-2">Week: {getWeekNumber()}</span>
+        <span className="text-white px-4 py-2">Week: {displayWeek}</span>
         <button
           onClick={goToNextWeek}
+          disabled={disableNext}
           className="bg-gray-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
         >
           Next
