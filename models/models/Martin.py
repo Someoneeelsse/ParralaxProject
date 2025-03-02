@@ -35,7 +35,8 @@ WEEK_DAYS = [
   ]
 PROMPT_MARTIN = """
     Write me a content for a blog post about something which could have happened today in the world, with respect to the context of the world.
-    Try to write about something positive, and be funny.
+    Try to write mostly about something positive, and be funny.
+    Also sometimes write about something negative.
     Do not write titel, just content. 
 
     Make the content contain at least 1000 words, and seperate the content into three parts: intro (couple sentences), main (couple paragraphs), and conclusion (couple sentences). Do not use many break lines, try to make the content continuous.

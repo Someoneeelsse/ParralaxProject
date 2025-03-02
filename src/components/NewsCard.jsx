@@ -41,9 +41,10 @@ const NewsCard = ({
     <div className="w-full max-w-4xl bg-gray-800 p-4 rounded-2xl shadow-lg flex flex-col md:flex-row items-center md:items-start mb-6">
       {/* Image Section */}
       <img
-        src={image}
+        //src={image}
+        src="./models/imgs/ArticleBackgrounds/billy-huynh-W8KTS-mhFUE-unsplash.jpg"
         alt={title}
-        className="w-full md:w-1/3 h-40 object-cover rounded-lg"
+        className="w-full md:w-1/3 h-40 object-cover rounded-3xl"
       />
 
       {/* Text Section */}
@@ -53,7 +54,13 @@ const NewsCard = ({
             {title.replace('"', " ").split(": ")[0]}
           </h2>
           <h1 className="text-md text-gray-300 ">
-            {title.replace('"', " ").split(": ")[1]}
+            {title
+              .replace('"', " ")
+              .split(": ")[1]
+              ?.split(" ")
+              .slice(0, 20)
+              .join(" ")}
+            ...
           </h1>
         </div>
 

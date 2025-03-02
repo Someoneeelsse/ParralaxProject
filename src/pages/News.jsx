@@ -3,13 +3,7 @@ import { LuCalendarDays } from "react-icons/lu";
 import NewsCard from "../components/NewsCard";
 import NewsCardTilt from "../components/NewsCardTilt";
 import PopupNewsWindow from "../components/PopupNewsWindow";
-import {
-  getCurrentDay,
-  getWeekNumber,
-  getCurrentHour,
-  getCurrentDate,
-  loadWeeklyData,
-} from "../scripts/CalculateDate";
+import { getWeekNumber, loadWeeklyData } from "../scripts/CalculateDate";
 
 const News = () => {
   const itemsPerPage = 7;
@@ -81,8 +75,6 @@ const News = () => {
     }
   };
 
-  const totalPages = Math.ceil(data.length / itemsPerPage);
-
   // Get current page data
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentData = data.slice(startIndex, startIndex + itemsPerPage);
@@ -107,7 +99,7 @@ const News = () => {
       </div>
 
       {/* Render News Cards */}
-      {currentData.map((item) => (
+      {[...currentData].reverse().map((item) => (
         <div key={item.id} className="w-full max-w-4xl flex my-2">
           {/* Left Side - Date & Time */}
           <div className="w-1/4 text-right pr-4 text-gray-300 mt-2 flex-shrink-0">
