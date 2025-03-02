@@ -1,0 +1,36 @@
+[
+    {
+        "id": 1,
+        "date": "2021-01-01",
+        "time": "10:00",
+        "article": {
+            "theme": "Science",
+            "title": "Article 1",
+            "length": 10,
+            "content": "This is the content of the article 1",
+            "positiveScale": 5.2
+        },
+        "img": "public/imgs/cat.png",
+        "user": {
+            "profileName": "Someoneelsse",
+            "profilePic": "public/imgs/cat.png"
+        }
+    }, 
+    {
+        "id": 2,
+        "date": "2021-02-01",
+        "time": "10:00",
+        "article": {
+            "theme": "Science",
+            "title": "Article 2",
+            "length": 10,
+            "content": "This is the content of the article 2",
+            "positiveScale": 0.9
+        },
+        "img": "public/imgs/cat.png",
+        "user": {
+            "profileName": "John",
+            "profilePic": "public/imgs/cat.png"
+        }
+    }
+]
