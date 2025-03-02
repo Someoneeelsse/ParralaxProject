@@ -112,12 +112,10 @@ const News = () => {
           {/* Left Side - Date & Time */}
           <div className="w-1/4 text-right pr-4 text-gray-300 mt-2 flex-shrink-0">
             <h1 className="text-gray-200 text-4xl mb-3 font-semibold truncate">
-              {getCurrentDay()}
+              {item.time.weekDay}
             </h1>
-            <p className="text-gray-200 text-lg font-bold">
-              {getCurrentDate()}
-            </p>
-            <p className="text-gray-400 text-md">{getCurrentHour()}</p>
+            <p className="text-gray-200 text-lg font-bold">{item.time.date}</p>
+            <p className="text-gray-400 text-md">{item.time.hour}</p>
           </div>
 
           {/* Divider */}

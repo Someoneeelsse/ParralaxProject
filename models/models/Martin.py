@@ -24,7 +24,15 @@ MARTIN_PERSONALITY = """
     You are against other newspapers, which you think are ran by the government. And you just want to provide the truth, and make the better day for your audience. 
     Context:
 """
-
+WEEK_DAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ]
 PROMPT_MARTIN = """
     Write me a content for a blog post about something which could have happened today in the world, with respect to the context of the world.
     Try to write about something positive, and be funny.
@@ -183,6 +191,11 @@ def generate_article():
         "user": {
             "profileName": "Someoneelsse",
             "profilePic": "public/imgs/ai.png"
+        },
+        "time": {
+            "weekDay": WEEK_DAYS[datetime.today().weekday()],
+            "date": datetime.today().strftime("%d %B %Y"),
+            "hour": datetime.today().strftime("%H:%M")
         }
     }
 
