@@ -1,6 +1,5 @@
 import json
 import os
-from datetime import datetime
 from numpy.linalg import norm
 import ollama
 import numpy as np
@@ -10,13 +9,12 @@ import requests
 from PIL import Image
 from io import BytesIO
 import random
+from datetime import datetime
 
-JSON_FILE = "data/articles.json"
+JSON_FILE = f"data/{str(datetime.now().year)}/week_{str(datetime.now().isocalendar()[1])}.json"
 WORLD_FILE = "data/world.txt"
 MODEL = "llama3.2:latest"
-
 THEME_FOLDER_PATH = "imgs/ArticleBackgrounds/"
-
 MARTIN_PERSONALITY = """
     You are a 23 years old journalist, who has just started his own little blog project. 
     You are very motivated and enthusiastic about your work, and you are eager to share your ideas and opinions with the world. 
@@ -67,11 +65,15 @@ PROMPT_PICTURE = """
 """
 
 def load_json():
-    """Loads existing JSON data or returns an empty list if the file doesn't exist."""
     if os.path.exists(JSON_FILE):
         with open(JSON_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
-    return []
+    else:
+        os.makedirs(os.path.dirname(JSON_FILE), exist_ok=True)
+        
+        with open(JSON_FILE, "w", encoding="utf-8") as f:
+            json.dump([], f, ensure_ascii=False, indent=4)
+        return []
 
 def save_json(data):
     """Saves the updated JSON data to the file."""
@@ -156,7 +158,6 @@ def generate_article_content():
     return article_content
 
 def generate_article():
-
     article_content = generate_article_content()
     score = generate_score(article_content)
     title = generate_title(article_content)
@@ -168,12 +169,9 @@ def generate_article():
 
     thumbnail = "public/imgs/ai.png"
     theme = generate_theme()
-    # Generate new entry
-    now = datetime.now()
+
     new_entry = {
         "id": id,
-        "date": now.strftime("%Y-%m-%d"),
-        "time": now.strftime("%H:%M"),
         "article": {
             "theme": theme,
             "title": title.replace('"', ''),
@@ -188,10 +186,11 @@ def generate_article():
         }
     }
 
+    
+
     # Append and save
     articles.append(new_entry)
     save_json(articles)
-    print(f"Article {new_entry['id']} saved.")
 
 def generate_score(article):
     response = ollama.chat(
