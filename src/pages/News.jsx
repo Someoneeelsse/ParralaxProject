@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { LuCalendarDays } from "react-icons/lu";
+import { LuCalendarDays, LuArrowBigLeft } from "react-icons/lu";
 import NewsCard from "../components/NewsCard";
 import NewsCardTilt from "../components/NewsCardTilt";
 import PopupNewsWindow from "../components/PopupNewsWindow";
 import { getWeekNumber, loadWeeklyData } from "../scripts/CalculateDate";
+import "../index.css";
+import { Link } from "react-router-dom";
 
 const News = () => {
   const itemsPerPage = 7;
@@ -87,78 +89,98 @@ const News = () => {
   };
 
   return (
-    <div
-      className="min-h-screen bg-gradient-to-br from-black to-blue-900 flex flex-col items-center p-10"
-      id="news"
-    >
-      <div className="text-5xl items-center justify-center flex mb-10 gap-5">
-        <h1 className="font-bold text-white ">Latest Parallel News</h1>
-        <button>
-          <LuCalendarDays className="text-white mt-0.5" />
-        </button>
-      </div>
+    <div className="scrollbar-custom-hide overflow-hidden">
+      <div
+        className="min-h-screen bg-gradient-to-br from-black to-blue-900 flex flex-col items-center p-4 sm:p-6 md:p-10"
+        id="news"
+      >
+        <div className="text-3xl sm:text-4xl md:text-5xl items-center justify-center flex mb-6 sm:mb-8 md:mb-10 gap-3 sm:gap-4 md:gap-5">
+          {/* Button to Navigate to "/" */}
+          <Link to="/">
+            <div className="border-gray-300 border-1 rounded-lg hover:bg-gray-300 p-1 sm:p-2">
+              <LuArrowBigLeft className="text-gray-300 hover:text-black" />
+            </div>
+          </Link>
 
-      {/* Render News Cards */}
-      {[...currentData].reverse().map((item) => (
-        <div key={item.id} className="w-full max-w-4xl flex my-2">
-          {/* Left Side - Date & Time */}
-          <div className="w-1/4 text-right pr-4 text-gray-300 mt-2 flex-shrink-0">
-            <h1 className="text-gray-200 text-4xl mb-3 font-semibold truncate">
-              {item.time.weekDay}
-            </h1>
-            <p className="text-gray-200 text-lg font-bold">{item.time.date}</p>
-            <p className="text-gray-400 text-md">{item.time.hour}</p>
-          </div>
+          <h1 className="font-bold text-white text-center">
+            Latest Parallel News
+          </h1>
+          <button>
+            <LuCalendarDays className="text-white" />
+          </button>
+        </div>
 
-          {/* Divider */}
-          <div className="w-[2px] bg-gray-100 h-auto mx-4 mb-6"></div>
+        {/* Render News Cards */}
+        {[...currentData].reverse().map((item) => (
+          <div
+            key={item.id}
+            className="w-full max-w-4xl flex flex-col md:flex-row my-2"
+          >
+            {/* Left Side - Date & Time */}
+            <div className="w-full md:w-1/4 text-center md:text-right pr-4 text-gray-300 mt-2 flex-shrink-0">
+              <h1 className="text-gray-200 text-3xl sm:text-4xl mb-2 sm:mb-3 font-semibold truncate">
+                {item.time.weekDay}
+              </h1>
+              <p className="text-gray-200 text-lg sm:text-xl font-bold">
+                {item.time.date}
+              </p>
+              <p className="text-gray-400 text-md sm:text-lg">
+                {item.time.hour}
+              </p>
+            </div>
 
-          {/* Right Side - News Card */}
-          <div className="w-3/4 pl-2 flex-grow">
-            <div
-              onClick={(e) => handleNewsClick(e, item)}
-              className="cursor-pointer"
-            >
-              <NewsCardTilt className="w-full">
-                <NewsCard
-                  image={item.img}
-                  title={item.article.title.replace('"', " ")}
-                  description={item.article.content}
-                  estimatedTime={item.article.length}
-                  className="w-full"
-                  userName={item.user.profileName}
-                  userImage={item.user.profilePic}
-                  positiveMeter={item.article.positiveScale}
-                />
-              </NewsCardTilt>
+            {/* Divider */}
+            <div className="hidden md:block w-[2px] bg-gray-100 h-auto mx-4 mb-6"></div>
+
+            {/* Right Side - News Card */}
+            <div className="w-full md:w-3/4 pl-2 flex-grow">
+              <div
+                onClick={(e) => handleNewsClick(e, item)}
+                className="cursor-pointer"
+              >
+                <NewsCardTilt className="w-full">
+                  <NewsCard
+                    image={item.img}
+                    title={item.article.title.replace('"', " ")}
+                    description={item.article.content}
+                    estimatedTime={item.article.length}
+                    className="w-full"
+                    userName={item.user.profileName}
+                    userImage={item.user.profilePic}
+                    positiveMeter={item.article.positiveScale}
+                  />
+                </NewsCardTilt>
+              </div>
             </div>
           </div>
+        ))}
+
+        {/* Animated Popup */}
+        <PopupNewsWindow
+          selectedNews={selectedNews}
+          setSelectedNews={setSelectedNews}
+        />
+
+        {/* Pagination Controls */}
+        <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 mt-6 sm:mt-8">
+          <button
+            onClick={goToPreviousWeek}
+            disabled={disablePrev}
+            className="bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-lg disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span className="text-white px-3 sm:px-4 py-2 text-center">
+            Week: {displayWeek}
+          </span>
+          <button
+            onClick={goToNextWeek}
+            disabled={disableNext}
+            className="bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-lg disabled:opacity-50"
+          >
+            Next
+          </button>
         </div>
-      ))}
-
-      {/* Animated Popup */}
-      <PopupNewsWindow
-        selectedNews={selectedNews}
-        setSelectedNews={setSelectedNews}
-      />
-
-      {/* Pagination Controls */}
-      <div className="flex space-x-2 mt-8">
-        <button
-          onClick={goToPreviousWeek}
-          disabled={disablePrev}
-          className="bg-gray-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-white px-4 py-2">Week: {displayWeek}</span>
-        <button
-          onClick={goToNextWeek}
-          disabled={disableNext}
-          className="bg-gray-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
-        >
-          Next
-        </button>
       </div>
     </div>
   );

@@ -42,3 +42,13 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #639aff, #2b4cb3);
 }
+
+/* Custom Class to Hide Scrollbar */
+.scrollbar-custom-hide::-webkit-scrollbar {
+  display: none; /* Hides the scrollbar in Webkit browsers like Chrome, Safari */
+}
+
+.scrollbar-custom-hide {
+  -ms-overflow-style: none; /* Hides scrollbar in IE and Edge */
+  scrollbar-width: none; /* Hides scrollbar in Firefox */
+}
