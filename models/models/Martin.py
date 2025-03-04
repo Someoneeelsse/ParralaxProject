@@ -10,10 +10,17 @@ from PIL import Image
 from io import BytesIO
 import random
 from datetime import datetime
+from dotenv import load_dotenv
+import chromadb
 
+load_dotenv()
 JSON_FILE = f"data/{str(datetime.now().year)}/week_{str(datetime.now().isocalendar()[1])}.json"
 WORLD_FILE = "data/world.txt"
 MODEL = "llama3.2:latest"
+OPEN_AI_CLIENT = OpenAI(api_key=os.getenv("OPENAI_KEY"))
+CHROMADB_CLIENT = chromadb.PersistentClient(path="chroma_db")
+collection = CHROMADB_CLIENT.get_or_create_collection(name="articles")
+
 THEME_FOLDER_PATH = "imgs/ArticleBackgrounds/"
 MARTIN_PERSONALITY = """
     You are a 23 years old journalist, who has just started his own little blog project. 
@@ -205,6 +212,7 @@ def generate_article():
     # Append and save
     articles.append(new_entry)
     save_json(articles)
+    return article_content
 
 def generate_score(article):
     response = ollama.chat(
@@ -261,8 +269,66 @@ def generate_picture(title, id):
 
     return url
 
+
+def get_embedding(text):
+    response = OPEN_AI_CLIENT.embeddings.create(input=text, model="text-embedding-ada-002")
+    return response.data[0].embedding
+
+
+def is_duplicate(embedding, threshold=0.9):
+    if collection.count() == 0:
+        return False 
+
+    results = collection.query(query_embeddings=[embedding], n_results=1)
+    if results["distances"][0][0] < threshold:  
+        return True
+    return False
+
+def save_article(title, content):
+    embedding = get_embedding(content)
+
+    if is_duplicate(embedding):
+        print("Duplicate detected! Skipping this article.")
+        return
+    
+    article_id = str(random.randint(100000, 999999))  # Random unique ID
+    timestamp = datetime.utcnow().isoformat()
+
+    # Store in ChromaDB
+    collection.add(
+        ids=[article_id],
+        embeddings=[embedding],
+        metadatas=[{"title": title, "timestamp": timestamp, "content": content}]
+    )
+    
+    print(f"Article '{title}' saved successfully!")
+
+
+def save_article(title, content):
+    embedding = get_embedding(content)
+
+    if is_duplicate(embedding):
+        print("Duplicate detected! Skipping this article.")
+        return
+    
+    article_id = str(random.randint(100000, 999999))  # Random unique ID
+    timestamp = datetime.utcnow().isoformat()
+
+    # Store in ChromaDB
+    collection.add(
+        ids=[article_id],
+        embeddings=[embedding],
+        metadatas=[{"title": title, "timestamp": timestamp, "content": content}]
+    )
+    
+    print(f"Article '{title}' saved successfully!")
+
+
 if __name__ == "__main__":
+    print("Creating an article: ")
     time_start = time.time()
     generate_article()
     time_end = time.time()
     print(f"Time taken: {time_end - time_start} seconds")
+
+    print("Adding article content to database...")
